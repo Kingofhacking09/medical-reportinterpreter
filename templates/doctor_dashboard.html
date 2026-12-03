@@ -1,0 +1,55 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Doctor Dashboard{% endblock %}
+{% block subtitle %}Review your hospital's report activity and verification queue{% endblock %}
+{% block content %}
+<section class="stats-grid" aria-label="Hospital report summary">
+  <article class="stat-card"><span class="stat-label">Hospital reports</span><strong class="stat-value">{{ metrics.total_reports }}</strong><span class="stat-detail">Available to your hospital</span></article>
+  <article class="stat-card"><span class="stat-label">Received today</span><strong class="stat-value">{{ metrics.today_reports }}</strong><span class="stat-detail">New reports today</span></article>
+  <article class="stat-card"><span class="stat-label">Awaiting review</span><strong class="stat-value">{{ metrics.pending_reports }}</strong><span class="stat-detail">Need doctor verification</span></article>
+  <article class="stat-card"><span class="stat-label">Verified</span><strong class="stat-value">{{ metrics.verified_reports }}</strong><span class="stat-detail">Marked verified by a doctor</span></article>
+</section>
+
+<section class="card" id="reports">
+  <div class="section-heading">
+    <div><h2>Hospital reports</h2><p>Reports submitted by your hospital laboratory.</p></div>
+  </div>
+  {% if request.args.get("verified") == "1" %}<div class="success">Report marked as verified.</div>{% endif %}
+  {% if reports %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Patient</th><th>Report</th><th>ML result</th><th>Review status</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+      {% for report in reports %}
+        <tr>
+          <td>{{ report.patient_name }}<br><span class="muted">{{ report.patient_email }}</span></td>
+          <td>{{ report.original_filename }}<br><span class="muted">{{ report.created_at }}</span></td>
+          <td>{{ report.ml_condition }}<br><span class="muted">{{ report.ml_status|capitalize }}</span></td>
+          <td>
+            {% if report.verification_status == "verified" %}
+              <span class="badge verified">Verified</span>
+              {% if report.verified_by_name %}<br><span class="muted">By {{ report.verified_by_name }}</span>{% endif %}
+            {% else %}
+              <span class="badge unverified">Unverified</span>
+            {% endif %}
+          </td>
+          <td>
+            <a href="{{ url_for('report_detail', report_id=report.id) }}">Details</a>
+            <a href="{{ url_for('report_pdf', report_id=report.id) }}" target="_blank" rel="noopener noreferrer">View PDF</a>
+            {% if report.verification_status != "verified" %}
+            <form method="POST" action="{{ url_for('verify_report', report_id=report.id) }}">
+              <button type="submit">Confirm report is correct</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="muted">There are no reports for your hospital yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

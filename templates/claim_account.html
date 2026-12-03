@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Activate Patient Account | Medical Report Interpreter</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, sans-serif; background: #f3f6fb; color: #172033; }
+    header { background: #142b52; color: white; padding: 26px 18px; text-align: center; }
+    header h1 { margin: 0 0 8px; font-size: 27px; }
+    header p { margin: 0; color: #dbe7ff; }
+    main { width: min(460px, 92%); margin: 32px auto; }
+    .card { background: white; border-radius: 14px; padding: 24px; box-shadow: 0 5px 20px #17203312; }
+    h2 { margin-top: 0; color: #142b52; }
+    label { display: block; margin: 16px 0 7px; font-weight: bold; }
+    input { width: 100%; padding: 12px; border: 1px solid #9aabc4; border-radius: 8px; font-size: 16px; }
+    button { width: 100%; margin-top: 20px; border: 0; border-radius: 8px; background: #2458a6; color: white; padding: 12px 20px; font-size: 15px; cursor: pointer; }
+    button:hover { background: #193f7c; }
+    .error { background: #fff0f0; color: #9b2020; padding: 13px; border-radius: 8px; margin-bottom: 18px; }
+    .note { color: #61708a; font-size: 14px; line-height: 1.5; }
+    .link { text-align: center; margin: 18px 0 0; }
+    a { color: #2458a6; }
+    footer { text-align: center; color: #68758b; font-size: 12px; padding: 10px 18px 28px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>AI Medical Report Interpreter</h1>
+    <p>Patient account activation</p>
+  </header>
+  <main>
+    <section class="card">
+      <h2>Set your password</h2>
+      <p class="note">Enter the email and one-time claim code provided by the lab. The code expires after 7 days.</p>
+      {% if error %}<div class="error">{{ error }}</div>{% endif %}
+      <form method="POST">
+        <label for="email">Email</label>
+        <input id="email" type="email" name="email" autocomplete="email" required>
+        <label for="claim_code">One-time claim code</label>
+        <input id="claim_code" type="text" name="claim_code" autocomplete="one-time-code" required>
+        <label for="password">New password</label>
+        <input id="password" type="password" name="password" minlength="8" autocomplete="new-password" required>
+        <label for="confirm_password">Confirm new password</label>
+        <input id="confirm_password" type="password" name="confirm_password" minlength="8" autocomplete="new-password" required>
+        <button type="submit">Activate account</button>
+      </form>
+      <p class="link"><a href="{{ url_for('login') }}">Back to login</a></p>
+    </section>
+  </main>
+  <footer>Student project demo · Not for medical diagnosis</footer>
+</body>
+</html>

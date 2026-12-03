@@ -1,0 +1,49 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Patient Dashboard{% endblock %}
+{% block subtitle %}A clear overview of your medical reports and doctor reviews{% endblock %}
+{% block content %}
+<section class="stats-grid" aria-label="Report summary">
+  <article class="stat-card"><span class="stat-label">Total reports</span><strong class="stat-value">{{ metrics.total_reports }}</strong><span class="stat-detail">Reports in your account</span></article>
+  <article class="stat-card"><span class="stat-label">Uploaded today</span><strong class="stat-value">{{ metrics.today_reports }}</strong><span class="stat-detail">Added today</span></article>
+  <article class="stat-card"><span class="stat-label">Doctor verified</span><strong class="stat-value">{{ metrics.verified_reports }}</strong><span class="stat-detail">Reviewed by a doctor</span></article>
+  <article class="stat-card"><span class="stat-label">Awaiting review</span><strong class="stat-value">{{ metrics.pending_reports }}</strong><span class="stat-detail">Not yet marked verified</span></article>
+</section>
+
+<section class="card" id="reports">
+  <div class="section-heading">
+    <div><h2>My reports</h2><p>View report details, review status, and original PDF.</p></div>
+  </div>
+  {% if reports %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Report</th><th>Uploaded</th><th>ML result</th><th>Doctor review</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+      {% for report in reports %}
+        <tr>
+          <td>{{ report.original_filename }}</td>
+          <td>{{ report.created_at }}</td>
+          <td>{{ report.ml_condition }}<br><span class="muted">{{ report.ml_status|capitalize }}</span></td>
+          <td>
+            {% if report.verification_status == "verified" %}
+              <span class="badge verified">Verified</span>
+              {% if report.verified_by_name %}<br><span class="muted">By {{ report.verified_by_name }}</span>{% endif %}
+            {% else %}
+              <span class="badge unverified">Unverified</span>
+            {% endif %}
+          </td>
+          <td>
+            <a href="{{ url_for('report_detail', report_id=report.id) }}">View report</a>
+            <a href="{{ url_for('report_pdf', report_id=report.id) }}" target="_blank" rel="noopener noreferrer">View PDF</a>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="muted">No reports have been uploaded for your account yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

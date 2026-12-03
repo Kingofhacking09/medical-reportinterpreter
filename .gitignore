@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+model/*.pkl
+uploads/*
+!uploads/.gitkeep
+instance/
+.env
+.env.*
+!.env.example

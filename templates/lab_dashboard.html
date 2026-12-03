@@ -1,0 +1,105 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Laboratory Dashboard{% endblock %}
+{% block subtitle %}Track submissions and upload reports for your patients{% endblock %}
+{% block content %}
+<section class="stats-grid" aria-label="Laboratory report summary">
+  <article class="stat-card"><span class="stat-label">Reports uploaded</span><strong class="stat-value">{{ metrics.total_reports }}</strong><span class="stat-detail">Submitted by your account</span></article>
+  <article class="stat-card"><span class="stat-label">Uploaded today</span><strong class="stat-value">{{ metrics.today_reports }}</strong><span class="stat-detail">Added today</span></article>
+  <article class="stat-card"><span class="stat-label">Awaiting doctor review</span><strong class="stat-value">{{ metrics.pending_reports }}</strong><span class="stat-detail">Unverified reports</span></article>
+  <article class="stat-card"><span class="stat-label">Patients served</span><strong class="stat-value">{{ metrics.unique_patients }}</strong><span class="stat-detail">With reports submitted by you</span></article>
+</section>
+
+<section class="card" id="upload-report">
+  <div class="section-heading">
+    <div><h2>Submit a laboratory report</h2><p>Upload a PDF and attach it to the correct patient account.</p></div>
+  </div>
+  {% if uploaded %}<div class="success">Report uploaded and ML analysis recorded.</div>{% endif %}
+  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+  {% if claim_info %}
+    <div class="notice">
+      The patient account for {{ claim_info.email }} needs activation. Give the
+      patient this one-time claim code so they can set their password:
+      <code>{{ claim_info.code }}</code>. It expires in 7 days.
+    </div>
+  {% endif %}
+  <form method="POST" enctype="multipart/form-data">
+    <label for="patient_email">Patient account email</label>
+    <select id="patient_email" name="patient_email" required>
+      {% if patients %}
+      <option value="" disabled {% if not request.form.get("patient_email") %}selected{% endif %}>Select a registered patient</option>
+      {% endif %}
+      {% for patient in patients %}
+      <option value="{{ patient.email }}" {% if request.form.get("patient_email") == patient.email %}selected{% endif %}>
+        {{ patient.full_name }} ({{ patient.email }})
+      </option>
+      {% endfor %}
+      <option value="__new_patient__" {% if request.form.get("patient_email") == "__new_patient__" or not patients %}selected{% endif %}>
+        Create a new patient account
+      </option>
+    </select>
+    <div id="new-patient-fields" {% if patients and request.form.get("patient_email") != "__new_patient__" %}hidden{% endif %}>
+      <label for="new_patient_name">New patient's full name</label>
+      <input id="new_patient_name" type="text" name="new_patient_name" autocomplete="name" value="{{ request.form.get('new_patient_name', '') }}">
+      <label for="new_patient_email">New patient's email</label>
+      <input id="new_patient_email" type="email" name="new_patient_email" autocomplete="email" value="{{ request.form.get('new_patient_email', '') }}">
+    </div>
+    <label for="report">Report PDF (maximum 10 MB)</label>
+    <input id="report" type="file" name="report" accept=".pdf,application/pdf" required>
+    <button type="submit">Upload and analyze</button>
+  </form>
+</section>
+
+<section class="card" id="reports">
+  <div class="section-heading">
+    <div><h2>Reports submitted by you</h2><p>Recent uploads and doctor review status.</p></div>
+    <a class="button" href="#upload-report">Upload report</a>
+  </div>
+  {% if reports %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Patient</th><th>Report</th><th>ML result</th><th>Doctor review</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+      {% for report in reports %}
+        <tr>
+          <td>{{ report.patient_name }}<br><span class="muted">{{ report.patient_email }}</span></td>
+          <td>{{ report.original_filename }}<br><span class="muted">{{ report.created_at }}</span></td>
+          <td>{{ report.ml_condition }}<br><span class="muted">{{ report.ml_status|capitalize }}</span></td>
+          <td>
+            {% if report.verification_status == "verified" %}
+              <span class="badge verified">Verified</span>
+            {% else %}
+              <span class="badge unverified">Unverified</span>
+            {% endif %}
+          </td>
+          <td>
+            <a href="{{ url_for('report_detail', report_id=report.id) }}">Details</a>
+            <a href="{{ url_for('report_pdf', report_id=report.id) }}" target="_blank" rel="noopener noreferrer">View PDF</a>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="muted">No reports have been submitted from this account.</p>
+  {% endif %}
+</section>
+<script>
+  const patientChoice = document.getElementById("patient_email");
+  const newPatientFields = document.getElementById("new-patient-fields");
+  const newPatientName = document.getElementById("new_patient_name");
+  const newPatientEmail = document.getElementById("new_patient_email");
+
+  function updateNewPatientFields() {
+    const creatingPatient = patientChoice.value === "__new_patient__";
+    newPatientFields.hidden = !creatingPatient;
+    newPatientName.required = creatingPatient;
+    newPatientEmail.required = creatingPatient;
+  }
+
+  patientChoice.addEventListener("change", updateNewPatientFields);
+  updateNewPatientFields();
+</script>
+{% endblock %}

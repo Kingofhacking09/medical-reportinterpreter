@@ -1,0 +1,58 @@
+{% extends "dashboard_base.html" %}
+{% block title %}Report Details{% endblock %}
+{% block subtitle %}Report {{ report.id }} · {{ report.original_filename }}{% endblock %}
+{% block content %}
+<nav class="page-actions" aria-label="Report navigation">
+  {% if session.get("role") == "patient" %}
+    <a class="button secondary-button" href="{{ url_for('patient_dashboard') }}">Back to Patient Dashboard</a>
+  {% elif session.get("role") == "lab" %}
+    <a class="button secondary-button" href="{{ url_for('lab_dashboard') }}">Back to Laboratory Dashboard</a>
+  {% else %}
+    <a class="button secondary-button" href="{{ url_for('doctor_dashboard') }}">Back to Doctor Dashboard</a>
+  {% endif %}
+  <span class="muted">Report #{{ report.id }}</span>
+</nav>
+
+<section class="card">
+  <div class="report-summary">
+    <div>
+      <h2>Report overview</h2>
+      <p class="muted">{{ report.original_filename }}</p>
+    </div>
+    {% if report.verification_status == "verified" %}
+      <span class="badge verified">Verified by doctor</span>
+    {% else %}
+      <span class="badge unverified">Unverified</span>
+    {% endif %}
+  </div>
+  {% if report.verification_status == "verified" and report.verified_by_name %}
+    <p class="muted">Reviewed by {{ report.verified_by_name }}</p>
+  {% endif %}
+  <div class="grid">
+    <div class="metric"><span>ML processing</span><strong>{{ report.ml_status|capitalize }}</strong></div>
+    <div class="metric"><span>ML result</span><strong>{{ report.ml_condition }}</strong></div>
+    <div class="metric"><span>Uploaded</span><strong>{{ report.created_at }}</strong></div>
+  </div>
+  <h3>ML recommendation</h3>
+  <div class="report-recommendation">{{ report.ml_recommendation }}</div>
+  {% if session.get("role") == "doctor" and report.verification_status != "verified" %}
+  <form method="POST" action="{{ url_for('verify_report', report_id=report.id) }}">
+    <button type="submit">Confirm report is correct</button>
+  </form>
+  {% endif %}
+  <p><a class="button" href="{{ url_for('report_pdf', report_id=report.id) }}" target="_blank" rel="noopener noreferrer">View original PDF</a></p>
+</section>
+
+<section class="card">
+  <h2>Extracted lab values</h2>
+  {% if report.extracted_parameters %}
+  <div class="grid">
+    {% for name, value in report.extracted_parameters.items() %}
+      <div class="metric"><span>{{ name }}</span><strong>{{ value }}</strong></div>
+    {% endfor %}
+  </div>
+  {% else %}
+    <p class="muted">No lab values could be extracted from this PDF.</p>
+  {% endif %}
+</section>
+{% endblock %}

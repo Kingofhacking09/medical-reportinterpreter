@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Dashboard{% endblock %} | Medical Report Interpreter</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, sans-serif; background: #f4f7fb; color: #172033; }
+    .app-shell { display: grid; grid-template-columns: 252px minmax(0, 1fr); min-height: 100vh; }
+    .sidebar { position: sticky; top: 0; display: flex; flex-direction: column; gap: 30px; height: 100vh; padding: 26px 16px 18px; background: #142b52; color: white; }
+    .brand { display: flex; align-items: center; gap: 12px; padding: 0 8px; }
+    .brand-mark { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 12px; background: #dceaff; color: #173966; font-size: 15px; font-weight: 800; }
+    .brand strong, .brand small { display: block; }
+    .brand strong { font-size: 15px; }
+    .brand small { margin-top: 4px; color: #adc1e2; font-size: 10px; letter-spacing: 1.4px; }
+    .nav-label { padding: 0 12px; color: #91a8cb; font-size: 10px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; }
+    .sidebar-nav { display: flex; flex-direction: column; gap: 6px; }
+    .nav-link { display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 9px; color: #d6e1f3; font-size: 14px; text-decoration: none; }
+    .nav-link:hover, .nav-link.active { background: #25436d; color: white; }
+    .nav-link.active { box-shadow: inset 3px 0 #8db9ff; }
+    .sidebar-spacer { flex: 1; }
+    .sidebar-user { padding: 14px 10px; border-top: 1px solid #ffffff24; }
+    .sidebar-user strong, .sidebar-user span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sidebar-user strong { font-size: 13px; }
+    .sidebar-user span { margin-top: 4px; color: #adc1e2; font-size: 12px; }
+    .logout-form { margin-top: 12px; }
+    .workspace { min-width: 0; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 24px clamp(22px, 4vw, 52px); border-bottom: 1px solid #e5eaf2; background: white; }
+    .topbar h1 { margin: 4px 0 5px; color: #142b52; font-size: 25px; }
+    .topbar p { margin: 0; }
+    .eyebrow { color: #6a7b95; font-size: 10px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; }
+    .subtitle { color: #68758b; font-size: 14px; }
+    .topbar-user { display: flex; align-items: center; gap: 10px; color: #53627a; font-size: 13px; }
+    .user-avatar { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 50%; background: #e6eefb; color: #2458a6; font-weight: 700; }
+    main { width: min(1220px, 100%); margin: 0 auto; padding: 28px clamp(18px, 4vw, 52px) 0; }
+    .card { margin-bottom: 20px; padding: 22px; border: 1px solid #e8edf5; border-radius: 14px; background: white; box-shadow: 0 5px 20px #1720330b; }
+    h2 { margin-top: 0; color: #142b52; }
+    label { display: block; margin: 14px 0 7px; font-weight: bold; }
+    input, select { width: 100%; padding: 12px; border: 1px solid #9aabc4; border-radius: 8px; font-size: 15px; }
+    input[type=file] { background: #f8faff; }
+    button, .button { display: inline-block; border: 0; border-radius: 8px; background: #2458a6; color: white; padding: 10px 15px; font-size: 14px; cursor: pointer; text-decoration: none; }
+    button:hover, .button:hover { background: #193f7c; }
+    .secondary-button { background: white; color: #2458a6; border: 1px solid #b9c9e2; }
+    .secondary-button:hover { background: #edf3fc; color: #193f7c; }
+    button:disabled { background: #9aabc4; cursor: not-allowed; }
+    .logout-button { width: 100%; background: #ffffff12; border: 1px solid #ffffff30; text-align: left; }
+    .logout-button:hover { background: #ffffff24; }
+    .error { background: #fff0f0; color: #9b2020; padding: 13px; border-radius: 8px; margin-bottom: 16px; }
+    .success { background: #edf8ef; color: #246235; padding: 13px; border-radius: 8px; margin-bottom: 16px; }
+    .notice { background: #fff8e6; border-left: 4px solid #e0a326; padding: 13px; border-radius: 7px; line-height: 1.5; }
+    .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+    .section-heading h2 { margin: 0; }
+    .section-heading p { margin: 5px 0 0; color: #68758b; font-size: 13px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .stat-card { min-width: 0; padding: 18px; border: 1px solid #e8edf5; border-radius: 13px; background: white; box-shadow: 0 4px 16px #17203308; }
+    .stat-label { display: block; color: #68758b; font-size: 12px; }
+    .stat-value { display: block; margin-top: 10px; color: #142b52; font-size: 27px; font-weight: 700; }
+    .stat-detail { display: block; margin-top: 6px; color: #8995a8; font-size: 11px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 650px; }
+    th, td { padding: 12px 10px; text-align: left; border-bottom: 1px solid #e5eaf2; vertical-align: top; }
+    th { color: #50617d; font-size: 13px; }
+    td form { display: inline; }
+    td a { color: #2458a6; margin-right: 10px; }
+    .badge { display: inline-block; padding: 5px 9px; border-radius: 99px; font-size: 12px; font-weight: bold; white-space: nowrap; }
+    .verified { background: #e4f5e9; color: #246235; }
+    .unverified { background: #fff1d2; color: #815700; }
+    .muted { color: #68758b; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    .metric { background: #f4f7fc; border-radius: 9px; padding: 14px; }
+    .metric span { display: block; color: #61708a; font-size: 13px; margin-bottom: 6px; text-transform: capitalize; }
+    .metric strong { font-size: 18px; }
+    .page-actions { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 18px; }
+    .report-summary { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+    .report-summary h2 { margin-bottom: 6px; }
+    .report-summary p { margin-top: 0; }
+    .report-recommendation { background: #f4f7fc; border-radius: 9px; padding: 14px; line-height: 1.5; }
+    footer { padding: 18px 24px 24px; color: #78859a; font-size: 12px; text-align: center; }
+    @media (max-width: 1000px) {
+      .app-shell { grid-template-columns: 220px minmax(0, 1fr); }
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 700px) {
+      .app-shell { display: block; }
+      .sidebar { position: static; height: auto; gap: 16px; padding: 14px 14px 12px; }
+      .brand { padding: 0 4px; }
+      .brand-mark { width: 36px; height: 36px; }
+      .nav-label, .sidebar-spacer { display: none; }
+      .sidebar-nav { flex-direction: row; overflow-x: auto; gap: 4px; }
+      .nav-link { min-height: 38px; flex: 0 0 auto; padding: 0 11px; font-size: 13px; }
+      .nav-link.active { box-shadow: inset 0 -3px #8db9ff; }
+      .sidebar-user { display: flex; align-items: center; gap: 8px; padding: 9px 4px 0; }
+      .sidebar-user strong, .sidebar-user span { display: inline-block; font-size: 11px; }
+      .sidebar-user span { margin: 0; }
+      .logout-form { margin: 0 0 0 auto; }
+      .logout-button { width: auto; padding: 7px 10px; text-align: center; }
+      .topbar { align-items: flex-start; flex-direction: column; gap: 12px; padding: 20px; }
+      .topbar h1 { font-size: 22px; }
+      main { padding: 18px 14px 0; }
+      .card { padding: 17px; }
+      .section-heading { align-items: flex-start; flex-direction: column; }
+      .stats-grid { gap: 10px; }
+      .stat-card { padding: 14px; }
+      .stat-value { font-size: 23px; }
+      .page-actions, .report-summary { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  {% set role = session.get("role") %}
+  {% if role == "patient" %}
+    {% set dashboard_endpoint = "patient_dashboard" %}
+  {% elif role == "lab" %}
+    {% set dashboard_endpoint = "lab_dashboard" %}
+  {% else %}
+    {% set dashboard_endpoint = "doctor_dashboard" %}
+  {% endif %}
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark">MR</span>
+        <div><strong>MedReport</strong><small>INTERPRETER</small></div>
+      </div>
+      <div class="nav-label">Workspace</div>
+      <nav class="sidebar-nav" aria-label="Main navigation">
+        <a class="nav-link {% if request.endpoint == dashboard_endpoint %}active{% endif %}" href="{{ url_for(dashboard_endpoint) }}">Dashboard</a>
+        <a class="nav-link {% if request.endpoint == 'report_detail' %}active{% endif %}" href="{{ url_for(dashboard_endpoint) }}#reports">Reports</a>
+        {% if role == "lab" %}
+          <a class="nav-link" href="{{ url_for('lab_dashboard') }}#upload-report">Upload report</a>
+        {% endif %}
+      </nav>
+      <div class="sidebar-spacer"></div>
+      <div class="sidebar-user">
+        <strong>{{ session.get("full_name", "User") }}</strong>
+        <span>{{ role|capitalize }}</span>
+        <form class="logout-form" method="POST" action="{{ url_for('logout') }}">
+          <button class="logout-button" type="submit">Sign out</button>
+        </form>
+      </div>
+    </aside>
+    <div class="workspace" id="top">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">{{ role|capitalize }} workspace</p>
+          <h1>{{ self.title() }}</h1>
+          <p class="subtitle">{% block subtitle %}Role-based report dashboard{% endblock %}</p>
+        </div>
+        <div class="topbar-user">
+          <span class="user-avatar">{{ session.get("full_name", "U")[:1]|upper }}</span>
+          <span>{{ session.get("full_name", "User") }}</span>
+        </div>
+      </header>
+      <main>
+        {% block content %}{% endblock %}
+        <section class="card">
+          <div class="notice"><strong>Educational demo:</strong> The ML category is not clinically validated and is not a diagnosis or treatment recommendation. A qualified healthcare professional must interpret real reports.</div>
+        </section>
+      </main>
+      <footer>AI Medical Report Interpreter · Student ML Project</footer>
+    </div>
+  </div>
+</body>
+</html>
